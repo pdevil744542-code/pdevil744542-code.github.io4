@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার ব্যক্তিগত চ্যাটবট</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1f2937 0%, #0f172a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #e5e7eb;
+        }
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 650px;
+            height: 80vh;
+            background: rgba(46, 52, 64, 0.4);
+            border-radius: 1.5rem;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .chat-header {
+            background: linear-gradient(90deg, #4f46e5 0%, #8b5cf6 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 1.75rem;
+            font-weight: 600;
+            border-radius: 1.5rem 1.5rem 0 0;
+            letter-spacing: 0.05em;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            scrollbar-width: thin;
+            scrollbar-color: #4f46e5 #1f2937;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #1f2937;
+            border-radius: 10px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background-color: #4f46e5;
+            border-radius: 10px;
+            border: 2px solid #1f2937;
+        }
+        .message {
+            max-width: 80%;
+            padding: 1rem 1.25rem;
+            border-radius: 1.5rem;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .user-message {
+            background: #4f46e5;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.5rem;
+        }
+        .bot-message {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            align-self: flex-start;
+            border-bottom-left-radius: 0.5rem;
+        }
+        .chat-input {
+            display: flex;
+            padding: 1.5rem;
+            gap: 0.75rem;
+        }
+        .chat-input input {
+            flex-grow: 1;
+            padding: 1rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-radius: 9999px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .chat-input input::placeholder {
+            color: #9ca3af;
+        }
+        .chat-input input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.5);
+        }
+        .chat-input button {
+            background: linear-gradient(90deg, #4f46e5 0%, #8b5cf6 100%);
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+        .chat-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            padding: 1rem 1.25rem;
+            border-radius: 1.5rem;
+            align-self: flex-start;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background-color: #8b5cf6;
+            border-radius: 50%;
+            margin: 0 4px;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        .typing-indicator span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="chat-container">
+        <!-- চ্যাট হেডার -->
+        <div class="chat-header">
+            আমার ব্যক্তিগত চ্যাটবট
+        </div>
+
+        <!-- মেসেজ প্রদর্শনের জায়গা -->
+        <div id="messages" class="chat-messages">
+            <div class="message bot-message">
+                আমার সম্পর্কে জানতে চান? কিছু জিজ্ঞাসা করুন।
+            </div>
+        </div>
+
+        <!-- ইনপুট এবং সেন্ড বাটন -->
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="কিছু লিখুন..." class="flex-grow p-3 rounded-full border border-gray-300 focus:outline-none focus:border-indigo-500">
+            <button id="sendButton" class="bg-indigo-600 text-white p-3 rounded-full hover:bg-indigo-700 transition duration-200">পাঠান</button>
+        </div>
+    </div>
+
+    <script>
+        // আপনার n8n ওয়েবহুক URL এখানে বসান।
+        // URL-টি n8n-এর 'Webhook' নোড থেকে পাওয়া 'Production URL' হতে হবে।
+        const n8nWebhookUrl = 'https://xtouhid1200.app.n8n.cloud/webhook/2a7d27e2-5f7a-4f03-b521-3a1244e7225e'; 
+
+        const messagesContainer = document.getElementById('messages');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+
+        // নতুন মেসেজ ডিসপ্লেতে যোগ করার জন্য ফাংশন
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            if (sender === 'user') {
+                messageDiv.classList.add('user-message');
+            } else {
+                messageDiv.classList.add('bot-message');
+            }
+            messageDiv.innerText = text;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // টাইপিং ইন্ডিকেটর দেখানোর ফাংশন
+        let typingIndicator = null;
+        function showTypingIndicator() {
+            if (!typingIndicator) {
+                typingIndicator = document.createElement('div');
+                typingIndicator.classList.add('typing-indicator');
+                typingIndicator.innerHTML = '<span></span><span></span><span></span>';
+                messagesContainer.appendChild(typingIndicator);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+
+        // টাইপিং ইন্ডিকেটর লুকানোর ফাংশন
+        function hideTypingIndicator() {
+            if (typingIndicator) {
+                messagesContainer.removeChild(typingIndicator);
+                typingIndicator = null;
+            }
+        }
+
+        // n8n ওয়েবহোকের সাথে যোগাযোগ করার জন্য মূল ফাংশন
+        async function sendMessage() {
+            const userMessage = userInput.value.trim();
+            if (userMessage === '') {
+                return;
+            }
+
+            addMessage(userMessage, 'user');
+            userInput.value = '';
+            showTypingIndicator();
+
+            try {
+                const response = await fetch(n8nWebhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: userMessage })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // n8n থেকে আসা উত্তরটি এখানে দেখানো হবে।
+                const botResponse = data.response;
+
+                if (botResponse) {
+                    addMessage(botResponse, 'bot');
+                } else {
+                    addMessage('দুঃখিত, কোনো উত্তর পাওয়া যায়নি।', 'bot');
+                }
+            } catch (error) {
+                console.error('API Error:', error);
+                addMessage('দুঃখিত, কোনো একটি সমস্যা হয়েছে।', 'bot');
+            } finally {
+                hideTypingIndicator();
+            }
+        }
+
+        // সেন্ড বাটনে ক্লিক বা এন্টার কী চাপার ইভেন্ট হ্যান্ডলার
+        sendButton.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
